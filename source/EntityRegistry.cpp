@@ -403,7 +403,8 @@ void registerBuiltinEntities() {
         e.canEdit = true;
         e.columns = {{"id", "ID", 8}, {"runtemplate_id", "RT", 6}, {"company_id", "Co", 5},
                      {"exitcode", "Exit", 5}, {"exitcode_description", _("Meaning"), 24},
-                     {"begin", "Begin", 20}, {"executor", "Exec", 10}};
+                     {"begin", "Begin", 20}, {"executor", "Exec", 10},
+                     {"source_job_id", _("From job"), 8}, {"flow_run_id", _("Flow run"), 8}};
         e.createFields = {
             field("runtemplate_id", "RunTemplate ID", "", true, false, "run-template"),
             field("scheduled", "Scheduled", "now", true),
