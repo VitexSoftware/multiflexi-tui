@@ -4,7 +4,7 @@
 // to repo.multiflexi.eu via MultiFlexi-publish. Testing builds use debian/Jenkinsfile.
 // Multi-arch matrix with node-local build roots (no NFS stash).
 
-String[] architectures = ['amd64'] // arm64 needs libtvision-dev (not in repo yet)
+String[] architectures = ['amd64', 'arm64']
 String[] distributions = ['debian:bookworm', 'debian:trixie', 'ubuntu:jammy', 'ubuntu:noble']
 
 String vendor = 'vitexsoftware'
@@ -204,7 +204,7 @@ architectures.each { arch ->
             def buildVer = ''
             def suffix = architecture == 'amd64' ? '' : (' ' + architecture)
 
-            node(architecture) {
+            node("${architecture} && !jenkins-agent") {
                 ansiColor('xterm') {
                     def root = nodeLocalRoot()
                     def buildId = localBuildId(distroCode, architecture)

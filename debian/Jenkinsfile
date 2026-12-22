@@ -3,7 +3,7 @@
 // Based on https://github.com/VitexSoftware/BuildImages/blob/main/Test/Jenkinsfile
 // Multi-arch matrix (amd64 + arm64) with node-local build roots (no NFS stash).
 
-String[] architectures = ['amd64'] // arm64 needs libtvision-dev (not in repo yet)
+String[] architectures = ['amd64', 'arm64']
 String[] distributions = [
     'debian:bookworm',
     'debian:trixie',
@@ -208,7 +208,7 @@ architectures.each { arch ->
             def buildVer = ''
             def suffix = architecture == 'amd64' ? '' : (' ' + architecture)
 
-            node(architecture) {
+            node("${architecture} && !jenkins-agent") {
                 ansiColor('xterm') {
                     def root = nodeLocalRoot()
                     def buildId = localBuildId(distroCode, architecture)
