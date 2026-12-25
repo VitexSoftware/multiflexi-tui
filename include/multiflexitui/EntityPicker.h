@@ -2,7 +2,6 @@
 
 #include "multiflexitui/TV.h"
 #include "multiflexitui/CliClient.h"
-#include "multiflexitui/SimpleListViewer.h"
 
 #include <string>
 #include <vector>
@@ -30,7 +29,8 @@ private:
     CliClient &client_;
     std::string cliEntity_;
     int companyId_ = 0;
-    SimpleListViewer *list_ = nullptr;
+    tvw::ItemListModel model_;
+    tvw::ListView *list_ = nullptr;
     std::vector<nlohmann::json> rows_;
     int selectedId_ = 0;
     nlohmann::json selectedRow_;

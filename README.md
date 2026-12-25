@@ -1,7 +1,7 @@
 # MultiFlexi TUI
 ![Packaging: deb](https://img.shields.io/badge/packaging-.deb-red?logo=debian&logoColor=white)
 
-A terminal user interface for [multiflexi-cli](https://github.com/VitexSoftware/multiflexi-cli), built with [Turbo Vision](https://github.com/magiblot/tvision) (tvision) — the same stack as [abraflexi-tui](https://github.com/VitexSoftware/abraflexi-tui).
+A terminal user interface for [multiflexi-cli](https://github.com/VitexSoftware/multiflexi-cli), built with [Turbo Vision](https://github.com/magiblot/tvision) (tvision) — the same stack as [abraflexi-tui](https://github.com/VitexSoftware/abraflexi-tui). Widgets come from [tvision-widgets](https://github.com/VitexSoftware/tvision-widgets).
 
 ## Features
 
@@ -18,7 +18,7 @@ A terminal user interface for [multiflexi-cli](https://github.com/VitexSoftware/
 ## Prerequisites
 
 - C++17 toolchain, CMake ≥ 3.16
-- `libtvision-dev`, `nlohmann-json3-dev`, `libncurses-dev`, `gettext`
+- `libtvision-dev`, `libtvision-widgets-dev` ([tvision-widgets](https://github.com/VitexSoftware/tvision-widgets) ≥ 0.2.1, from <https://repo.vitexsoftware.com/>), `nlohmann-json3-dev`, `libncurses-dev`, `gettext`
 - `multiflexi-cli` on `PATH` (runtime)
 
 ## Build

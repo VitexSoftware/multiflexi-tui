@@ -2,7 +2,7 @@ Source: multiflexi-tui
 Section: utils
 Priority: optional
 Maintainer: Vitex Software <info@vitexsoftware.cz>
-Build-Depends: debhelper-compat (= 13), cmake, g++, pkgconf | pkg-config, libtvision-dev, libncurses-dev | libncursesw5-dev, nlohmann-json3-dev, gettext
+Build-Depends: debhelper-compat (= 13), cmake, g++, pkgconf | pkg-config, libtvision-dev, libtvision-widgets-dev (>= 0.2.1), libncurses-dev | libncursesw5-dev, nlohmann-json3-dev, gettext
 Standards-Version: 4.6.2
 Homepage: https://github.com/VitexSoftware/multiflexi-tui
 Vcs-Git: https://github.com/VitexSoftware/multiflexi-tui.git

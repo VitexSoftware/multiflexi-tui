@@ -49,15 +49,13 @@ public:
           labels_(labels) {
         options |= ofCentered;
         TScrollBar *bar = standardScrollBar(sbVertical | sbHandleKeyboard);
-        list_ = new SimpleListViewer(TRect(2, 2, 54, 12), bar);
+        for (const auto &l : labels_) {
+            model_.items.emplace_back(l);
+        }
+        list_ = new tvw::ListView(TRect(2, 2, 54, 12), &model_, bar);
+        list_->alwaysShowFocus = true;
         growFill(list_);
         insert(list_);
-        std::vector<std::string> rows;
-        rows.push_back(_("Choose action"));
-        for (const auto &l : labels_) {
-            rows.push_back(l);
-        }
-        list_->setRows(std::move(rows));
         TView *ok = new AppButton(TRect(2, 13, 16, 15), _("~O~K"), cmOK, bfDefault);
         stickBottom(ok);
         insert(ok);
@@ -75,21 +73,22 @@ public:
             if (list_ == nullptr) {
                 return;
             }
-            const short f = list_->focused;
-            if (f <= 0 || static_cast<std::size_t>(f - 1) >= labels_.size()) {
+            const int f = list_->focused();
+            if (f < 0 || static_cast<std::size_t>(f) >= labels_.size()) {
                 messageBox(_("Select an item first"), mfError | mfOKButton);
                 return;
             }
-            selected_ = static_cast<int>(f - 1);
+            selected_ = f;
             endModal(cmOK);
         };
-        if (event.what == evKeyDown && event.keyDown.keyCode == kbEnter) {
+        if (event.what == evKeyDown &&
+            (event.keyDown.keyCode == kbEnter || event.keyDown.charScan.charCode == ' ')) {
             accept();
             clearEvent(event);
         } else if (event.what == evCommand && event.message.command == cmOK) {
             accept();
             clearEvent(event);
-        } else if (event.what == evBroadcast && event.message.command == cmListItemSelected) {
+        } else if (event.what == evBroadcast && event.message.command == tvw::cmListActivated) {
             accept();
             clearEvent(event);
         }
@@ -102,7 +101,8 @@ public:
 
 private:
     std::vector<std::string> labels_;
-    SimpleListViewer *list_ = nullptr;
+    tvw::ItemListModel model_;
+    tvw::ListView *list_ = nullptr;
     int selected_ = -1;
 };
 
@@ -118,7 +118,8 @@ EntityPickerDialog::EntityPickerDialog(CliClient &client, const std::string &cli
     options |= ofCentered;
 
     TScrollBar *bar = standardScrollBar(sbVertical | sbHandleKeyboard);
-    list_ = new SimpleListViewer(TRect(2, 2, 58, 14), bar);
+    list_ = new tvw::ListView(TRect(2, 2, 58, 14), &model_, bar);
+    list_->alwaysShowFocus = true;
     growFill(list_);
     insert(list_);
 
@@ -142,18 +143,18 @@ void EntityPickerDialog::reload() {
     }
     auto r = client_.list(cliEntity_, opts);
     rows_.clear();
-    std::vector<std::string> lines;
-    lines.push_back(_("Select an item"));
+    model_.items.clear();
     if (!r.ok) {
-        lines.push_back(r.errorMessage);
+        // Shown, but cannot be picked.
+        model_.items.emplace_back(r.errorMessage, std::string(), false);
     } else {
         for (const auto &item : asArray(r.data)) {
             rows_.push_back(item);
-            lines.push_back(rowLabel(item));
+            model_.items.emplace_back(rowLabel(item));
         }
     }
     if (list_ != nullptr) {
-        list_->setRows(std::move(lines));
+        list_->reload();
     }
 }
 
@@ -161,19 +162,20 @@ void EntityPickerDialog::acceptSelection() {
     if (list_ == nullptr) {
         return;
     }
-    const short f = list_->focused;
-    if (f <= 0 || static_cast<std::size_t>(f - 1) >= rows_.size()) {
+    const int f = list_->focused();
+    if (f < 0 || static_cast<std::size_t>(f) >= rows_.size()) {
         messageBox(_("Select an item first"), mfError | mfOKButton);
         return;
     }
-    selectedRow_ = rows_[static_cast<std::size_t>(f - 1)];
+    selectedRow_ = rows_[static_cast<std::size_t>(f)];
     selectedId_ = jsonToInt(selectedRow_, "id");
     endModal(cmOK);
 }
 
 void EntityPickerDialog::handleEvent(TEvent &event) {
     TDialog::handleEvent(event);
-    if (event.what == evKeyDown && event.keyDown.keyCode == kbEnter) {
+    if (event.what == evKeyDown &&
+        (event.keyDown.keyCode == kbEnter || event.keyDown.charScan.charCode == ' ')) {
         acceptSelection();
         clearEvent(event);
         return;
@@ -183,7 +185,7 @@ void EntityPickerDialog::handleEvent(TEvent &event) {
         clearEvent(event);
         return;
     }
-    if (event.what == evBroadcast && event.message.command == cmListItemSelected) {
+    if (event.what == evBroadcast && event.message.command == tvw::cmListActivated) {
         acceptSelection();
         clearEvent(event);
     }

@@ -38,4 +38,4 @@
 #define Uses_TScreen
 #define Uses_TFileDialog
 
-#include <tvision/tv.h>
+#include <tvwidgets/tvwidgets.h>

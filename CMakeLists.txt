@@ -13,6 +13,7 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(TVISION REQUIRED IMPORTED_TARGET tvision)
 add_library(tvision::tvision ALIAS PkgConfig::TVISION)
 
+find_package(tvision-widgets 0.2.1 CONFIG REQUIRED)
 find_package(nlohmann_json REQUIRED)
 find_package(Threads REQUIRED)
 find_package(Intl REQUIRED)
@@ -67,6 +68,7 @@ add_executable(multiflexi-tui
 
 target_include_directories(multiflexi-tui PRIVATE include)
 target_link_libraries(multiflexi-tui PRIVATE
+    tvwidgets::tvwidgets
     tvision::tvision
     nlohmann_json::nlohmann_json
     Threads::Threads

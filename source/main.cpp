@@ -45,6 +45,9 @@ int main(int argc, char **argv) {
         }
     }
 
+    // Fixed colors, matching WindowColors.cpp.
+    tvw::setTheme(tvw::ThemeMode::Dark);
+
     multiflexitui::MultiFlexiApp app;
     app.configure(cliBinary, envFile);
     app.run();

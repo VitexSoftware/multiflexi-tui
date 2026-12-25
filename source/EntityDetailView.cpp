@@ -23,28 +23,6 @@ std::string padLabel(const std::string &s) {
     return out;
 }
 
-// Password-style input: stores plaintext but draws asterisks.
-class PasswordInputLine : public TInputLine {
-public:
-    PasswordInputLine(const TRect &bounds, int limit) noexcept : TInputLine(bounds, limit) {
-    }
-
-    void draw() override {
-        if (data == nullptr) {
-            TInputLine::draw();
-            return;
-        }
-        const std::string real(data);
-        for (std::size_t i = 0; i < real.size(); ++i) {
-            data[i] = '*';
-        }
-        data[real.size()] = '\0';
-        TInputLine::draw();
-        std::memcpy(data, real.data(), real.size());
-        data[real.size()] = '\0';
-    }
-};
-
 } // namespace
 
 EntityDetailView::EntityDetailView(CliClient &client, const EntityDef &def, nlohmann::json row)
@@ -244,7 +222,9 @@ void EntityForm::rebuildPage() {
 
         TInputLine *input = nullptr;
         if (f.secret) {
-            input = new PasswordInputLine(TRect(25, y, 54, y + 1), 255);
+            auto *password = new tvw::PasswordLine(TRect(25, y, 54, y + 1), 255);
+            password->revealable = false;
+            input = password;
         } else {
             input = new TInputLine(TRect(25, y, 54, y + 1), 255);
         }
